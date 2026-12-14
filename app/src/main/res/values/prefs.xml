@@ -68,4 +68,14 @@
     <string name="pref_always_allow_noCode_updates_summary_on">Allow these updates even if regular auto-updates are disabled</string>
     <string name="pref_always_allow_noCode_updates_summary_off">Allow these updates only if regular auto-updates are enabled</string>
 
+    <string name="pref_category_graphium_repo">GraphiumOS repository</string>
+    <string name="pref_key_graphium_repo_url" translatable="false">graphiumRepoUrl</string>
+    <string name="pref_graphium_repo_url">GraphiumOS repository URL</string>
+    <string name="pref_graphium_repo_url_summary">HTTPS URL for GraphiumOS app updates (leave empty to use LAN auto-discovery)</string>
+    <string name="pref_key_graphium_lan_discovery" translatable="false">graphiumLanDiscovery</string>
+    <bool name="pref_def_graphium_lan_discovery" translatable="false">true</bool>
+    <string name="pref_graphium_lan_discovery">LAN auto-discovery</string>
+    <string name="pref_graphium_lan_discovery_summary_on">Discover script/serve-app-updates.sh on local Wi-Fi</string>
+    <string name="pref_graphium_lan_discovery_summary_off">Only use the configured HTTPS GraphiumOS repository URL</string>
+
 </resources>

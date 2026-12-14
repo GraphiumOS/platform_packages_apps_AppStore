@@ -41,18 +41,13 @@ import app.grapheneos.apps.util.getSharedPreferences
 import app.grapheneos.apps.util.intent
 import app.grapheneos.apps.util.invokeOnCompletionOnMainThread
 import app.grapheneos.apps.util.simpleName
-import com.github.michaelbull.result.Err
-import com.github.michaelbull.result.Ok
-import com.github.michaelbull.retry.policy.RetryPolicy
-import com.github.michaelbull.retry.policy.binaryExponentialBackoff
-import com.github.michaelbull.retry.policy.stopAtAttempts
-import com.github.michaelbull.retry.result.retry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.hours
@@ -188,11 +183,18 @@ object PackageStates : LifecycleEventObserver {
     }
 
     suspend fun requestRepoUpdateRetrying(force: Boolean = false, isManuallyRequested: Boolean = false): RepoUpdateError? {
-        val (_, err) = retry(RetryPolicy(binaryExponentialBackoff(1_000, 30_000), stopAtAttempts(5))) {
+        var delayMs = 1_000L
+        var lastErr: RepoUpdateError? = null
+        repeat(5) { attempt ->
             val err = requestRepoUpdate(force, isManuallyRequested)
-            if (err != null) Err(err) else Ok(Unit)
+            if (err == null) return null
+            lastErr = err
+            if (attempt < 4) {
+                delay(delayMs)
+                delayMs = (delayMs * 2).coerceAtMost(30_000L)
+            }
         }
-        return err
+        return lastErr
     }
 
     suspend fun requestRepoUpdate(force: Boolean = false, isManuallyRequested: Boolean = false): RepoUpdateError? {
@@ -373,6 +375,8 @@ object PackageStates : LifecycleEventObserver {
     }
 
     private val defaultReleaseChannelPrefsKey = appResources.getString(R.string.pref_key_default_release_channel)
+    private val graphiumRepoUrlPrefsKey = appResources.getString(R.string.pref_key_graphium_repo_url)
+    private val graphiumLanDiscoveryPrefsKey = appResources.getString(R.string.pref_key_graphium_lan_discovery)
 
     private val prefs = getSharedPreferences(R.string.pref_file_settings).also {
         it.registerOnSharedPreferenceChangeListener { prefs, key ->
@@ -384,6 +388,8 @@ object PackageStates : LifecycleEventObserver {
                 }
 
                 dispatchAllStatesChanged()
+            } else if (key == graphiumRepoUrlPrefsKey || key == graphiumLanDiscoveryPrefsKey) {
+                requestRepoUpdateNoSuspend(force = true)
             }
         }
     }

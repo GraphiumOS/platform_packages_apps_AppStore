@@ -37,8 +37,17 @@ import java.util.Locale
 
 const val REPO_BASE_URL = BuildConfig.REPO_BASE_URL
 
-class Repo(json: JSONObject, val eTag: String, val isDummy: Boolean = false) {
+class Repo(
+    json: JSONObject,
+    val eTag: String,
+    val isDummy: Boolean = false,
+    val baseUrl: String = REPO_BASE_URL,
+) {
     val timestamp = json.getLong("time")
+
+    // Populated when this Repo is a merged view of GrapheneOS + GraphiumOS repositories
+    internal var grapheneSource: Repo? = null
+    internal var graphiumSource: Repo? = null
 
     val groups = mutableMapOf<String, RPackageGroup>()
     private val renamedPackages = ArrayMap<String, String>()
@@ -125,6 +134,43 @@ class Repo(json: JSONObject, val eTag: String, val isDummy: Boolean = false) {
         }
         return@run null
     }
+
+    companion object {
+        fun merge(grapheneRepo: Repo, graphiumRepo: Repo?): Repo {
+            val mergedJson = JSONObject().apply {
+                put("time", maxOf(grapheneRepo.timestamp, graphiumRepo?.timestamp ?: 0L))
+                put("packages", JSONObject())
+            }
+            val merged = Repo(
+                mergedJson,
+                eTag = grapheneRepo.eTag,
+                isDummy = grapheneRepo.isDummy && (graphiumRepo == null || graphiumRepo.isDummy),
+                baseUrl = grapheneRepo.baseUrl,
+            )
+            merged.grapheneSource = grapheneRepo
+            merged.graphiumSource = graphiumRepo
+
+            // Include all official GrapheneOS packages EXCEPT app.grapheneos.apps (our forked
+            // GraphiumAppStore is signed with keys/apps/appstore and self-updates from GraphiumOS).
+            for ((pkgName, container) in grapheneRepo.packages) {
+                if (pkgName == selfPkgName) continue
+                merged.packages[pkgName] = container
+            }
+            for ((groupName, group) in grapheneRepo.groups) {
+                merged.groups[groupName] = group
+            }
+
+            if (graphiumRepo != null) {
+                for ((pkgName, container) in graphiumRepo.packages) {
+                    merged.packages[pkgName] = container
+                }
+                for ((groupName, group) in graphiumRepo.groups) {
+                    merged.groups[groupName] = group
+                }
+            }
+            return merged
+        }
+    }
 }
 
 // ReleaseChannel enum entries are expected to be ordered from least stable to most stable by the
@@ -142,6 +188,7 @@ fun findRPackage(variants: List<RPackage>, channel: ReleaseChannel): RPackage {
 
 enum class PackageSource(@param:StringRes val uiName: Int) {
     GrapheneOS(R.string.pkg_source_grapheneos),
+    GraphiumOS(R.string.pkg_source_graphiumos),
     GrapheneOS_build(R.string.pkg_source_grapheneos_build),
     Mirror(R.string.pkg_source_mirror),
     Google(R.string.pkg_source_google),
@@ -193,7 +240,7 @@ class RPackageContainer(val repo: Repo, val packageName: String,
     val iconUrl: String? = run {
         val iconType = json.opt("iconType") as String?
         if (iconType != null) {
-            "$REPO_BASE_URL/packages/$manifestPackageName/icon.$iconType"
+            "${repo.baseUrl}/packages/$manifestPackageName/icon.$iconType"
         } else {
             null
         }
@@ -603,7 +650,7 @@ class Apk(
         }
     }
 
-    fun downloadUrl(fileName: String) = "$REPO_BASE_URL/packages/${pkg.manifestPackageName}/${pkg.versionCode}/${fileName}"
+    fun downloadUrl(fileName: String) = "${pkg.common.repo.baseUrl}/packages/${pkg.manifestPackageName}/${pkg.versionCode}/${fileName}"
 
     enum class Type {
         UNCONDITIONAL,

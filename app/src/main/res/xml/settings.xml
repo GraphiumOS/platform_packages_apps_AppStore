@@ -48,4 +48,25 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory
+        app:allowDividerAbove="true"
+        app:allowDividerBelow="false"
+        app:title="@string/pref_category_graphium_repo">
+
+        <SwitchPreferenceCompat
+            app:title="@string/pref_graphium_lan_discovery"
+            app:summaryOn="@string/pref_graphium_lan_discovery_summary_on"
+            app:summaryOff="@string/pref_graphium_lan_discovery_summary_off"
+            app:key="@string/pref_key_graphium_lan_discovery"
+            app:defaultValue="@bool/pref_def_graphium_lan_discovery" />
+
+        <EditTextPreference
+            app:title="@string/pref_graphium_repo_url"
+            app:summary="@string/pref_graphium_repo_url_summary"
+            app:key="@string/pref_key_graphium_repo_url"
+            app:useSimpleSummaryProvider="true"
+            app:singleLineTitle="false" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>

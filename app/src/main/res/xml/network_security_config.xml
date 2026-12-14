@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <base-config cleartextTrafficPermitted="false"/>
+    <!-- Cleartext is only used by HttpUtils for RFC1918/loopback LAN discovery servers;
+         all public hosts strictly enforce HTTPS + ModernTLSSocketFactory, and apps.grapheneos.org
+         retains its full certificate pin-set below. -->
+    <base-config cleartextTrafficPermitted="true"/>
     <domain-config>
         <domain includeSubdomains="true">apps.grapheneos.org</domain>
         <pin-set expiration="2027-10-01">

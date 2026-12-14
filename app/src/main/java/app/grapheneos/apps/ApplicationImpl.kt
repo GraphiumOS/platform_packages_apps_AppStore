@@ -10,8 +10,12 @@ import android.os.Bundle
 import android.util.Log
 import app.grapheneos.apps.autoupdate.AutoUpdatePrefs
 import app.grapheneos.apps.core.notificationManager
+import app.grapheneos.apps.ui.VerifiedUrl
+import app.grapheneos.apps.ui.VerifiedUrlLoader
 import app.grapheneos.apps.util.ActivityUtils
+import com.bumptech.glide.Glide
 import com.google.android.material.color.DynamicColors
+import java.nio.ByteBuffer
 
 class ApplicationImpl : Application(), ActivityLifecycleCallbacks {
     companion object {
@@ -50,6 +54,15 @@ class ApplicationImpl : Application(), ActivityLifecycleCallbacks {
 
         DynamicColors.applyToActivitiesIfAvailable(this)
         registerActivityLifecycleCallbacks(this)
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        Glide.get(this).registry.prepend(
+            VerifiedUrl::class.java,
+            ByteBuffer::class.java,
+            VerifiedUrlLoader.Factory(),
+        )
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
+    package="app.grapheneos.apps"
+    android:versionCode="261214001"
+    android:versionName="37.1-graphium"
     tools:ignore="QueryAllPackagesPermission,ProtectedPermissions">
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ENFORCE_UPDATE_OWNERSHIP" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -73,7 +77,7 @@
 
         <provider
             android:name=".RpcProvider"
-            android:authorities="${applicationId}.RpcProvider"
+            android:authorities="app.grapheneos.apps.RpcProvider"
             android:exported="true"
             tools:ignore="ExportedContentProvider" />
 

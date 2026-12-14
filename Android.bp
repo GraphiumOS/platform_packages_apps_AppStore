@@ -1,0 +1,103 @@
+// GraphiumOS fork of GrapheneOS AppStore (app.grapheneos.apps), built from source in Soong.
+//
+// Supports dual cryptographically verified repositories in a single Apps client:
+//   1. Upstream GrapheneOS repository (https://apps.grapheneos.org, Signify Ed25519 key pinned)
+//      for Sandboxed Google Play, Vanadium, Camera, Auditor, PdfViewer, TalkBack, etc.
+//   2. GraphiumOS repository (Signify Ed25519 key pinned in graphium_repo_key.xml; supports
+//      HTTPS URL and zero-config LAN UDP discovery from script/serve-app-updates.sh)
+//      for all independently updatable GraphiumOS apps across system/system_ext/product/vendor,
+//      including self-updates of this AppStore.
+//
+// Overrides prebuilt external/AppStore ("AppStore") and uses its own per-app release signing key
+// (keys/apps/appstore) via vendor/graphium/config/app_updates.conf.
+
+cc_prebuilt_library_shared {
+    name: "libina_graphium",
+    stem: "libina",
+    product_specific: true,
+    check_elf_files: false,
+    strip: {
+        none: true,
+    },
+    arch: {
+        arm64: {
+            srcs: ["libs/arm64/libina.so"],
+        },
+        x86_64: {
+            srcs: ["libs/x86_64/libina.so"],
+        },
+    },
+}
+
+android_app {
+    name: "GraphiumAppStore",
+    srcs: [
+        "app/src/main/java/**/*.kt",
+        "app/src/main/java/**/*.java",
+        "app/src_gen/**/*.kt",
+        "app/src_gen/**/*.java",
+        "ina/android/src/main/java/**/*.kt",
+    ],
+    resource_dirs: ["app/src/main/res"],
+    manifest: "app/src/main/AndroidManifest.xml",
+
+    sdk_version: "current",
+    min_sdk_version: "33",
+    target_sdk_version: "36",
+    privileged: true,
+    product_specific: true,
+
+    overrides: [
+        "AppStore",
+    ],
+
+    jni_libs: [
+        "libina_graphium",
+    ],
+
+    kotlin_plugins: [
+        "kotlin-parcelize-compiler-plugin",
+    ],
+
+    optimize: {
+        enabled: false,
+    },
+
+    optional_uses_libs: [
+        "androidx.window.extensions",
+        "androidx.window.sidecar",
+    ],
+
+    static_libs: [
+        "androidx.activity_activity-ktx",
+        "androidx.appcompat_appcompat",
+        "androidx.coordinatorlayout_coordinatorlayout",
+        "androidx.core_core-ktx",
+        "androidx.fragment_fragment-ktx",
+        "androidx.lifecycle_lifecycle-viewmodel",
+        "androidx.lifecycle_lifecycle-viewmodel-ktx",
+        "androidx.navigation_navigation-common",
+        "androidx.navigation_navigation-common-ktx",
+        "androidx.navigation_navigation-fragment",
+        "androidx.navigation_navigation-fragment-ktx",
+        "androidx.navigation_navigation-runtime",
+        "androidx.navigation_navigation-runtime-ktx",
+        "androidx.navigation_navigation-ui",
+        "androidx.navigation_navigation-ui-ktx",
+        "androidx.preference_preference",
+        "androidx.recyclerview_recyclerview",
+        "androidx.swiperefreshlayout_swiperefreshlayout",
+        "androidx-constraintlayout_constraintlayout",
+        "com.google.android.material_material",
+        "glide-annotation-and-compiler-prebuilt",
+        "glide-disklrucache-prebuilt",
+        "glide-gifdecoder-prebuilt",
+        "glide-prebuilt",
+        "kotlin-parcelize-runtime",
+        "kotlinx-coroutines-android",
+    ],
+
+    required: [
+        "privapp-permissions_app.grapheneos.apps.xml",
+    ],
+}

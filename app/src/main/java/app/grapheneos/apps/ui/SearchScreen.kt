@@ -59,6 +59,7 @@ class SearchScreen : PackageListFragment<SearchScreenBinding>() {
 
         val srcFilters = mapOf(
             views.pkgSourceGrapheneOS to PackageSource.GrapheneOS,
+            views.pkgSourceGraphiumOS to PackageSource.GraphiumOS,
             views.pkgSourceMirror to PackageSource.Mirror,
             views.pkgSourceGoogle to PackageSource.Google,
             views.pkgSourceGrapheneOSBuild to PackageSource.GrapheneOS_build,
