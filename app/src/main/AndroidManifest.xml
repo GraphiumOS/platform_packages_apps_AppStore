@@ -2,8 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     package="app.grapheneos.apps"
-    android:versionCode="261214001"
-    android:versionName="37.1-graphium"
+    android:versionCode="261215001"
+    android:versionName="37.2-graphium"
     tools:ignore="QueryAllPackagesPermission,ProtectedPermissions">
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
