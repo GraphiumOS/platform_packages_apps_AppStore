@@ -3,6 +3,12 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
+        android:id="@+id/refresh_repo"
+        android:icon="@drawable/ic_refresh"
+        android:title="@string/refresh"
+        app:showAsAction="always" />
+
+    <item
         android:id="@+id/search_screen"
         android:icon="@drawable/ic_search"
         android:title="@string/search"

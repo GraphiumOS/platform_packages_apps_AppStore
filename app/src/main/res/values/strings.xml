@@ -145,4 +145,21 @@
     <string name="notification_permission_dialog_message">Allow the notification permission to get notified of app updates, download and installation status.</string>
 
     <string name="dont_show_again">Don\'t show again</string>
+    <string name="refresh">Refresh</string>
+    <string name="tab_grapheneos">GrapheneOS</string>
+    <string name="tab_github">GitHub</string>
+    <string name="tab_device">Device</string>
+    <string name="add_github_release">Add release link</string>
+    <string name="add_github_dialog_title">Monitor GitHub / GitLab release</string>
+    <string name="add_github_dialog_hint">https://github.com/owner/repo or gitlab.com/…</string>
+    <string name="add">Add</string>
+    <string name="remove_link">Remove</string>
+    <string name="install">Install</string>
+    <string name="update">Update</string>
+    <string name="installed">Installed</string>
+    <string name="downloading">Downloading…</string>
+    <string name="installing">Installing…</string>
+    <string name="grant_storage_permission">Grant storage access to scan /sdcard APKs</string>
+    <string name="no_device_apks_found">No APK files found on device</string>
+    <string name="checking_updates">Checking for latest release…</string>
 </resources>
